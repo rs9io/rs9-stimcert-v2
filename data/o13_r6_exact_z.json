@@ -1,0 +1,46 @@
+{
+  "candidate": "gross_RS9_O13_MR9_P9_d12_r6",
+  "basis": "Z",
+  "circuit": "circuits/gross_RS9_O13_MR9_P9_d12_r6_Z.stim",
+  "circuit_sha256": "d3a9807523b4377031e3d97d0595f30488779e03da847a10ab138eef167faff7",
+  "stock_active_sector_cols": 4464,
+  "stock_sector_is_exact": true,
+  "stock_full_dem_mixed_sector_instructions": 24912,
+  "corr_cols_added": 360,
+  "corr_mr_mixed_sector_cols": 0,
+  "total_cols": 4824,
+  "lower_bound": 12,
+  "upper_bound_witness_weight": 12,
+  "exact_finite_r6_distance": 12,
+  "completed_below_twelve": true,
+  "syndrome_logical_columns": null,
+  "direct_driver": "scripts/solve_o13_r6_corr.py",
+  "k11_ledger_file": "Z.ledger.K11.883e31bde1e3eb3e",
+  "k11_ledger_sha256": "943f8c1a01620e63f133b9a90bf8cc29e2789d5576fd445456d20c4ea6962991",
+  "k11_ledger_note": "Raw 5.2 MB task ledger is archived outside this lightweight package and verified by SHA-256 digest and contiguous task coverage 0..136549.",
+  "k11_total_tasks": 136550,
+  "k11_contiguous_task_range": "0..136549",
+  "phase_history": [
+    {
+      "phase": "initial_bounded_run_k1_to_k11_timeout",
+      "k_range": "K=1..10 exhausted; K=11 hit separate 600 s timeout without writing the resumed ledger",
+      "wall_s": 745.967,
+      "status": "k10_exhausted_k11_timed_out"
+    },
+    {
+      "phase": "separate_interrupted_checkpoint_trial",
+      "k_range": "saved 15,227 of 136,550 K=11 tasks into Z.ledger.K11.883e31bde1e3eb3e",
+      "status": "k11_partial_checkpoint"
+    },
+    {
+      "phase": "final_k11_resumed_completion",
+      "k_range": "resumed from 15,227 saved tasks and exhausted remaining 121,323 of 136,550 K=11 tasks",
+      "search_s": 1128.03,
+      "wall_s": 1129.3,
+      "nodes": 1940031783,
+      "lookups": 504176010,
+      "status": "k11_exhausted_best_none"
+    }
+  ],
+  "independence_note": "Direct R=6 full-DEM exhaustion is independent of the R_win=14 periodic-window reduction (it shares the underlying column builder and branch-and-bound search engine)."
+}

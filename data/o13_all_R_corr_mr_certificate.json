@@ -1,0 +1,946 @@
+{
+  "Orbit13_RS9_O13_MR9": {
+    "Z": {
+      "schedule": "Orbit13_RS9_O13_MR9",
+      "basis": "Z",
+      "R_window": 14,
+      "window_proof_bound": "Conservative sufficient window R_win = 14: connected w<=11 span <= max(10*1 + 1*2, 11*1) = 12 fits in layers 0..12 (R=13 suffices under bulk+terminal-in-bulk invariance; R_win=14 adds 1-round margin, not claimed minimal/necessary; covers 1 <= R <= 13 via cols_corr(R) \u2286 cols_corr(14))",
+      "conditional_premise": "All-R generalization is conditional on bulk+terminal template invariance, exact active-sector lifting for stock DEM projections (sector_is_exact: every nonzero active-sector projection has an equal-weight pure representative despite mixed-sector instructions in the full stock DEM), and zero mixed-sector columns / exact \u0394t=2 formula for added joint MR/MRX faults holding for every R >= 1 (verified directly via Stim 1.16.0 at R in {1, 2, 3, 6, 7, 14, 15}).",
+      "d_ext": 10,
+      "round_translation_identity": {
+        "rounds_checked": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          14,
+          15
+        ],
+        "per_round": {
+          "1": {
+            "cols": 864,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "2": {
+            "cols": 1584,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "3": {
+            "cols": 2304,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "6": {
+            "cols": 4464,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "7": {
+            "cols": 5184,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "14": {
+            "cols": 10224,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "15": {
+            "cols": 10944,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          }
+        },
+        "interior_layer_template_size": 720,
+        "terminal_layer_template_size": 144,
+        "checked_rounds_exact_union_verified": true
+      },
+      "corr_mr_flipsim_checks": {
+        "1": {
+          "R": 1,
+          "joint_locations": 0,
+          "active_corr_cols": 0,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "2": {
+          "R": 2,
+          "joint_locations": 144,
+          "active_corr_cols": 72,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "3": {
+          "R": 3,
+          "joint_locations": 288,
+          "active_corr_cols": 144,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "6": {
+          "R": 6,
+          "joint_locations": 720,
+          "active_corr_cols": 360,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "7": {
+          "R": 7,
+          "joint_locations": 864,
+          "active_corr_cols": 432,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "14": {
+          "R": 14,
+          "joint_locations": 1872,
+          "active_corr_cols": 936,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "15": {
+          "R": 15,
+          "joint_locations": 2016,
+          "active_corr_cols": 1008,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        }
+      },
+      "r_win_preconditions": {
+        "total_dem_cols": 10224,
+        "zero_image_readout_cols": 1008,
+        "nonzero_image_cols": 9216,
+        "readout_not_adj_single_check": 0,
+        "hidden_check_touches": 0,
+        "proj_outside_ext_cols": 0,
+        "missing_ext_cols": 0,
+        "max_col_round_span": 1
+      },
+      "r_win_corr_cols_total": 11160,
+      "physical_dem_lattice_generators": {
+        "gen_di1": {
+          "csym_ok": true,
+          "n_symmetries_kept": 1
+        },
+        "gen_dj1": {
+          "csym_ok": true,
+          "n_symmetries_kept": 1
+        }
+      },
+      "strict_w10_supports": 2088,
+      "strict_w10_orbits": 31,
+      "strict_w11_supports": 95040,
+      "strict_w11_orbits": 1320,
+      "w10_corr_mr_lifts_at_R_win": 0,
+      "w10_corr_mr_lift_details": [],
+      "w11_lifts_at_R_win": 0,
+      "first_lift_raw_stim_replay": null,
+      "certified_conditional_all_R_corr_mr_d12": true,
+      "elapsed_s": 144.31
+    },
+    "X": {
+      "schedule": "Orbit13_RS9_O13_MR9",
+      "basis": "X",
+      "R_window": 14,
+      "window_proof_bound": "Conservative sufficient window R_win = 14: connected w<=11 span <= max(10*1 + 1*2, 11*1) = 12 fits in layers 0..12 (R=13 suffices under bulk+terminal-in-bulk invariance; R_win=14 adds 1-round margin, not claimed minimal/necessary; covers 1 <= R <= 13 via cols_corr(R) \u2286 cols_corr(14))",
+      "conditional_premise": "All-R generalization is conditional on bulk+terminal template invariance, exact active-sector lifting for stock DEM projections (sector_is_exact: every nonzero active-sector projection has an equal-weight pure representative despite mixed-sector instructions in the full stock DEM), and zero mixed-sector columns / exact \u0394t=2 formula for added joint MR/MRX faults holding for every R >= 1 (verified directly via Stim 1.16.0 at R in {1, 2, 3, 6, 7, 14, 15}).",
+      "d_ext": 10,
+      "round_translation_identity": {
+        "rounds_checked": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          14,
+          15
+        ],
+        "per_round": {
+          "1": {
+            "cols": 864,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "2": {
+            "cols": 1584,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "3": {
+            "cols": 2304,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "6": {
+            "cols": 4464,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "7": {
+            "cols": 5184,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "14": {
+            "cols": 10224,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "15": {
+            "cols": 10944,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          }
+        },
+        "interior_layer_template_size": 720,
+        "terminal_layer_template_size": 144,
+        "checked_rounds_exact_union_verified": true
+      },
+      "corr_mr_flipsim_checks": {
+        "1": {
+          "R": 1,
+          "joint_locations": 0,
+          "active_corr_cols": 0,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "2": {
+          "R": 2,
+          "joint_locations": 144,
+          "active_corr_cols": 72,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "3": {
+          "R": 3,
+          "joint_locations": 288,
+          "active_corr_cols": 144,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "6": {
+          "R": 6,
+          "joint_locations": 720,
+          "active_corr_cols": 360,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "7": {
+          "R": 7,
+          "joint_locations": 864,
+          "active_corr_cols": 432,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "14": {
+          "R": 14,
+          "joint_locations": 1872,
+          "active_corr_cols": 936,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "15": {
+          "R": 15,
+          "joint_locations": 2016,
+          "active_corr_cols": 1008,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        }
+      },
+      "r_win_preconditions": {
+        "total_dem_cols": 10224,
+        "zero_image_readout_cols": 1008,
+        "nonzero_image_cols": 9216,
+        "readout_not_adj_single_check": 0,
+        "hidden_check_touches": 0,
+        "proj_outside_ext_cols": 0,
+        "missing_ext_cols": 0,
+        "max_col_round_span": 1
+      },
+      "r_win_corr_cols_total": 11160,
+      "physical_dem_lattice_generators": {
+        "gen_di1": {
+          "csym_ok": true,
+          "n_symmetries_kept": 1
+        },
+        "gen_dj1": {
+          "csym_ok": true,
+          "n_symmetries_kept": 1
+        }
+      },
+      "strict_w10_supports": 2088,
+      "strict_w10_orbits": 31,
+      "strict_w11_supports": 95040,
+      "strict_w11_orbits": 1320,
+      "w10_corr_mr_lifts_at_R_win": 0,
+      "w10_corr_mr_lift_details": [],
+      "w11_lifts_at_R_win": 0,
+      "first_lift_raw_stim_replay": null,
+      "certified_conditional_all_R_corr_mr_d12": true,
+      "elapsed_s": 143.18
+    }
+  },
+  "Orbit8_Pan_g10_MR9_PositiveControl": {
+    "Z": {
+      "schedule": "Orbit8_Pan_g10_MR9_PositiveControl",
+      "basis": "Z",
+      "R_window": 14,
+      "window_proof_bound": "Conservative sufficient window R_win = 14: connected w<=11 span <= max(10*1 + 1*2, 11*1) = 12 fits in layers 0..12 (R=13 suffices under bulk+terminal-in-bulk invariance; R_win=14 adds 1-round margin, not claimed minimal/necessary; covers 1 <= R <= 13 via cols_corr(R) \u2286 cols_corr(14))",
+      "conditional_premise": "All-R generalization is conditional on bulk+terminal template invariance, exact active-sector lifting for stock DEM projections (sector_is_exact: every nonzero active-sector projection has an equal-weight pure representative despite mixed-sector instructions in the full stock DEM), and zero mixed-sector columns / exact \u0394t=2 formula for added joint MR/MRX faults holding for every R >= 1 (verified directly via Stim 1.16.0 at R in {1, 2, 3, 6, 7, 14, 15}).",
+      "d_ext": 10,
+      "round_translation_identity": {
+        "rounds_checked": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          14,
+          15
+        ],
+        "per_round": {
+          "1": {
+            "cols": 864,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "2": {
+            "cols": 1584,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "3": {
+            "cols": 2304,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "6": {
+            "cols": 4464,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "7": {
+            "cols": 5184,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "14": {
+            "cols": 10224,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "15": {
+            "cols": 10944,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          }
+        },
+        "interior_layer_template_size": 720,
+        "terminal_layer_template_size": 144,
+        "checked_rounds_exact_union_verified": true
+      },
+      "corr_mr_flipsim_checks": {
+        "1": {
+          "R": 1,
+          "joint_locations": 0,
+          "active_corr_cols": 0,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "2": {
+          "R": 2,
+          "joint_locations": 144,
+          "active_corr_cols": 72,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "3": {
+          "R": 3,
+          "joint_locations": 288,
+          "active_corr_cols": 144,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "6": {
+          "R": 6,
+          "joint_locations": 720,
+          "active_corr_cols": 360,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "7": {
+          "R": 7,
+          "joint_locations": 864,
+          "active_corr_cols": 432,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "14": {
+          "R": 14,
+          "joint_locations": 1872,
+          "active_corr_cols": 936,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "15": {
+          "R": 15,
+          "joint_locations": 2016,
+          "active_corr_cols": 1008,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        }
+      },
+      "r_win_preconditions": {
+        "total_dem_cols": 10224,
+        "zero_image_readout_cols": 1008,
+        "nonzero_image_cols": 9216,
+        "readout_not_adj_single_check": 0,
+        "hidden_check_touches": 0,
+        "proj_outside_ext_cols": 0,
+        "missing_ext_cols": 0,
+        "max_col_round_span": 1
+      },
+      "r_win_corr_cols_total": 11160,
+      "physical_dem_lattice_generators": {
+        "gen_di1": {
+          "csym_ok": true,
+          "n_symmetries_kept": 1
+        },
+        "gen_dj1": {
+          "csym_ok": true,
+          "n_symmetries_kept": 1
+        }
+      },
+      "strict_w10_supports": 3204,
+      "strict_w10_orbits": 46,
+      "strict_w11_supports": 121104,
+      "strict_w11_orbits": 1682,
+      "w10_corr_mr_lifts_at_R_win": 2,
+      "w10_corr_mr_lift_details": [
+        {
+          "orbit_idx": 20,
+          "weight": 11,
+          "layer_min": 0,
+          "layer_max": 3,
+          "round_span": 3,
+          "wit_cols": [
+            [
+              4168,
+              1
+            ],
+            [
+              75557863725914324467720,
+              752
+            ],
+            [
+              10058262819193714733555384384,
+              244
+            ],
+            [
+              41538691780928678085594482249568256,
+              3430
+            ],
+            [
+              713623846352979950432738856871515681707786240,
+              244
+            ],
+            [
+              374144419156711147060144709857912649084727992516608,
+              1028
+            ],
+            [
+              3064991081731777716716694054300618367237478381806157824,
+              0
+            ],
+            [
+              12554299251744665645725267781797548595246058034742914187264,
+              764
+            ],
+            [
+              28948022309329049257630322308001277626524735945755092258782381925920858439680,
+              0
+            ],
+            [
+              3794275180128377091639975771275750112818460194399775233624719648244490698441621504,
+              0
+            ],
+            [
+              3794304128150686420688442483810563425597716611393179660432857874307391452260335616,
+              2502
+            ]
+          ]
+        },
+        {
+          "orbit_idx": 21,
+          "weight": 11,
+          "layer_min": 0,
+          "layer_max": 3,
+          "round_span": 3,
+          "wit_cols": [
+            [
+              4168,
+              1
+            ],
+            [
+              75557863725914324467720,
+              752
+            ],
+            [
+              10058262819193714733555384384,
+              244
+            ],
+            [
+              41538691780928678085594482249568256,
+              3430
+            ],
+            [
+              713623846352979950432738856871515681707786240,
+              244
+            ],
+            [
+              3064991081731777716716694054300618367237478381806157824,
+              0
+            ],
+            [
+              1569287406468083205715658472724693574405757254342864273408,
+              1028
+            ],
+            [
+              12554299251744665645725272974132783271291533353761116258304,
+              764
+            ],
+            [
+              28948022309329049257630322308001277626524735945755092258782381925920858439680,
+              0
+            ],
+            [
+              3794275180128377091639975771275750112818460194399775233624719648244490698441621504,
+              0
+            ],
+            [
+              3794304128150686420688444053097595749261765615899399905181898321940242048930021376,
+              2502
+            ]
+          ]
+        }
+      ],
+      "w11_lifts_at_R_win": 0,
+      "first_lift_raw_stim_replay": {
+        "circuit_path": "Orbit8_Pan_g10_MR9_PositiveControl_Z_R14.stim",
+        "circuit_sha256": "c0f143ef4af08ac7f3fd0a4d706afb58aebcb1c0251928943e6744e6a8174491",
+        "basis": "Z",
+        "total_physical_mechanisms_checked": 218736,
+        "witness_weight": 11,
+        "pairwise_distinct_locations": true,
+        "corr_mr_faults_used": 1,
+        "replay_full": {
+          "det_count": 0,
+          "dets_fired": [],
+          "obs_count": 4,
+          "obs_fired": [
+            0,
+            3,
+            5,
+            7
+          ]
+        },
+        "ablation_ordinary_only": {
+          "det_count": 2,
+          "dets_fired": [
+            37,
+            253
+          ],
+          "obs_count": 4,
+          "obs_fired": [
+            0,
+            3,
+            5,
+            7
+          ]
+        },
+        "ablation_record_only": {
+          "det_count": 2,
+          "dets_fired": [
+            109,
+            253
+          ],
+          "obs_count": 4,
+          "obs_fired": [
+            0,
+            3,
+            5,
+            7
+          ]
+        },
+        "ablation_post_only": {
+          "det_count": 2,
+          "dets_fired": [
+            37,
+            109
+          ],
+          "obs_count": 4,
+          "obs_fired": [
+            0,
+            3,
+            5,
+            7
+          ]
+        },
+        "verified_physical_witness": true,
+        "elapsed_s": 10.924
+      },
+      "certified_conditional_all_R_corr_mr_d12": false,
+      "elapsed_s": 160.65
+    },
+    "X": {
+      "schedule": "Orbit8_Pan_g10_MR9_PositiveControl",
+      "basis": "X",
+      "R_window": 14,
+      "window_proof_bound": "Conservative sufficient window R_win = 14: connected w<=11 span <= max(10*1 + 1*2, 11*1) = 12 fits in layers 0..12 (R=13 suffices under bulk+terminal-in-bulk invariance; R_win=14 adds 1-round margin, not claimed minimal/necessary; covers 1 <= R <= 13 via cols_corr(R) \u2286 cols_corr(14))",
+      "conditional_premise": "All-R generalization is conditional on bulk+terminal template invariance, exact active-sector lifting for stock DEM projections (sector_is_exact: every nonzero active-sector projection has an equal-weight pure representative despite mixed-sector instructions in the full stock DEM), and zero mixed-sector columns / exact \u0394t=2 formula for added joint MR/MRX faults holding for every R >= 1 (verified directly via Stim 1.16.0 at R in {1, 2, 3, 6, 7, 14, 15}).",
+      "d_ext": 10,
+      "round_translation_identity": {
+        "rounds_checked": [
+          1,
+          2,
+          3,
+          6,
+          7,
+          14,
+          15
+        ],
+        "per_round": {
+          "1": {
+            "cols": 864,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "2": {
+            "cols": 1584,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "3": {
+            "cols": 2304,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "6": {
+            "cols": 4464,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "7": {
+            "cols": 5184,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "14": {
+            "cols": 10224,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          },
+          "15": {
+            "cols": 10944,
+            "p10_eq_p9": true,
+            "exact_union_of_translated_one_round_templates": true
+          }
+        },
+        "interior_layer_template_size": 720,
+        "terminal_layer_template_size": 144,
+        "checked_rounds_exact_union_verified": true
+      },
+      "corr_mr_flipsim_checks": {
+        "1": {
+          "R": 1,
+          "joint_locations": 0,
+          "active_corr_cols": 0,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "2": {
+          "R": 2,
+          "joint_locations": 144,
+          "active_corr_cols": 72,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "3": {
+          "R": 3,
+          "joint_locations": 288,
+          "active_corr_cols": 144,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "6": {
+          "R": 6,
+          "joint_locations": 720,
+          "active_corr_cols": 360,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "7": {
+          "R": 7,
+          "joint_locations": 864,
+          "active_corr_cols": 432,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "14": {
+          "R": 14,
+          "joint_locations": 1872,
+          "active_corr_cols": 936,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        },
+        "15": {
+          "R": 15,
+          "joint_locations": 2016,
+          "active_corr_cols": 1008,
+          "mixed_cols": 0,
+          "nonzero_obs": 0,
+          "exact_match": true
+        }
+      },
+      "r_win_preconditions": {
+        "total_dem_cols": 10224,
+        "zero_image_readout_cols": 1008,
+        "nonzero_image_cols": 9216,
+        "readout_not_adj_single_check": 0,
+        "hidden_check_touches": 0,
+        "proj_outside_ext_cols": 0,
+        "missing_ext_cols": 0,
+        "max_col_round_span": 1
+      },
+      "r_win_corr_cols_total": 11160,
+      "physical_dem_lattice_generators": {
+        "gen_di1": {
+          "csym_ok": true,
+          "n_symmetries_kept": 1
+        },
+        "gen_dj1": {
+          "csym_ok": true,
+          "n_symmetries_kept": 1
+        }
+      },
+      "strict_w10_supports": 3204,
+      "strict_w10_orbits": 46,
+      "strict_w11_supports": 121104,
+      "strict_w11_orbits": 1682,
+      "w10_corr_mr_lifts_at_R_win": 2,
+      "w10_corr_mr_lift_details": [
+        {
+          "orbit_idx": 29,
+          "weight": 11,
+          "layer_min": 0,
+          "layer_max": 3,
+          "round_span": 3,
+          "wit_cols": [
+            [
+              324521029538505297545904842080256,
+              0
+            ],
+            [
+              2722259259886061366134011872986317979648,
+              3568
+            ],
+            [
+              435562094272799125691056237648768625803264,
+              0
+            ],
+            [
+              11440630735989936712594409969466619583216484352,
+              449
+            ],
+            [
+              23384204603256034936246565489285280261936766779392,
+              880
+            ],
+            [
+              26328273784394829048286337524328227106329729404135555086990442496,
+              3727
+            ],
+            [
+              431359146674410236714683837779817326702227909334150936845640873803776,
+              0
+            ],
+            [
+              220857568093964738112922738307505047652043848388302239079295339057905664,
+              1024
+            ],
+            [
+              221293982230639239094575526588028883476882090706318654068018708828127232,
+              0
+            ],
+            [
+              60708402882054033466233184588234965832575216442638295406626845511337618366808457216,
+              0
+            ],
+            [
+              60708402882054041917544791857204730714281378080193096275775858973781159920223125504,
+              3830
+            ]
+          ]
+        },
+        {
+          "orbit_idx": 30,
+          "weight": 11,
+          "layer_min": 0,
+          "layer_max": 3,
+          "round_span": 3,
+          "wit_cols": [
+            [
+              324521029538505297545904842080256,
+              0
+            ],
+            [
+              2722259259886061366134011872986317979648,
+              3568
+            ],
+            [
+              784016554911823251941043450887140395712512,
+              0
+            ],
+            [
+              23384204603256034936246565489285280261936766779392,
+              880
+            ],
+            [
+              1606938044259001738821897741447522464717877946289109327675392,
+              456
+            ],
+            [
+              26329880722439088038584180231619098892073787325401986241331724288,
+              3718
+            ],
+            [
+              431359146674410236714683837779817326702227909334150936845640873803776,
+              0
+            ],
+            [
+              220857568093964738112922738307505047652043848388302239079295339057905664,
+              1024
+            ],
+            [
+              221293982230639239094575526588028883476882090706318654068018708828127232,
+              0
+            ],
+            [
+              60708402882054033466233184588234965832575216442638295406626845511337618366808457216,
+              0
+            ],
+            [
+              60708402882054041917544791857204730714281378080193096275775858973781159920223125504,
+              3830
+            ]
+          ]
+        }
+      ],
+      "w11_lifts_at_R_win": 0,
+      "first_lift_raw_stim_replay": {
+        "circuit_path": "Orbit8_Pan_g10_MR9_PositiveControl_X_R14.stim",
+        "circuit_sha256": "de3d03f6949be01a2ee5909bd9850f91e4b89c90e9ff08bcbe4532b1a803755d",
+        "basis": "X",
+        "total_physical_mechanisms_checked": 218736,
+        "witness_weight": 11,
+        "pairwise_distinct_locations": true,
+        "corr_mr_faults_used": 1,
+        "replay_full": {
+          "det_count": 0,
+          "dets_fired": [],
+          "obs_count": 6,
+          "obs_fired": [
+            3,
+            4,
+            5,
+            8,
+            9,
+            11
+          ]
+        },
+        "ablation_ordinary_only": {
+          "det_count": 2,
+          "dets_fired": [
+            203,
+            491
+          ],
+          "obs_count": 6,
+          "obs_fired": [
+            3,
+            4,
+            5,
+            8,
+            9,
+            11
+          ]
+        },
+        "ablation_record_only": {
+          "det_count": 2,
+          "dets_fired": [
+            347,
+            491
+          ],
+          "obs_count": 6,
+          "obs_fired": [
+            3,
+            4,
+            5,
+            8,
+            9,
+            11
+          ]
+        },
+        "ablation_post_only": {
+          "det_count": 2,
+          "dets_fired": [
+            203,
+            347
+          ],
+          "obs_count": 6,
+          "obs_fired": [
+            3,
+            4,
+            5,
+            8,
+            9,
+            11
+          ]
+        },
+        "verified_physical_witness": true,
+        "elapsed_s": 11.79
+      },
+      "certified_conditional_all_R_corr_mr_d12": false,
+      "elapsed_s": 163.43
+    }
+  }
+}

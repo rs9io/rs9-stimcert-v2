@@ -1,0 +1,68 @@
+{
+  "X": {
+    "basis": "X",
+    "rounds": 6,
+    "flat_instruction": 1035,
+    "channel": "Z_ERROR",
+    "Pauli": "Z",
+    "sites": [
+      0,
+      2,
+      18,
+      19,
+      22,
+      23,
+      36,
+      38,
+      54,
+      55,
+      58,
+      59
+    ],
+    "syndrome": [],
+    "logical_flips": [
+      0,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      11
+    ],
+    "source_sha256": "76a871cd12dd12609fa342e9b325850690e1ed561b334de2077628ad29dfe708",
+    "flattened_canonical_sha256": "8f002f13c04c70a8b895584d26b5d82509f849950c2fd345856b6156241c0f6b"
+  },
+  "Z": {
+    "basis": "Z",
+    "rounds": 6,
+    "flat_instruction": 1035,
+    "channel": "X_ERROR",
+    "Pauli": "X",
+    "sites": [
+      0,
+      15,
+      18,
+      24,
+      27,
+      30,
+      36,
+      51,
+      54,
+      60,
+      63,
+      66
+    ],
+    "syndrome": [],
+    "logical_flips": [
+      2,
+      4,
+      5,
+      11
+    ],
+    "source_sha256": "d3a9807523b4377031e3d97d0595f30488779e03da847a10ab138eef167faff7",
+    "flattened_canonical_sha256": "320df7f9414b8cc334183c245a9d913268c100b587d99f3ac9e7fcb4fdbe0e4c"
+  }
+}

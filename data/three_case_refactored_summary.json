@@ -1,0 +1,76 @@
+{
+  "toolchain": "Lean 4.36.0 (611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9)",
+  "signature_module_sha256": "3aff5bfecb52ddffd0e9652719e000d36283b2a55c9097898e48a363d7156dad",
+  "circuit_provenance": {
+    "source": "TQEC gallery docs/media/gallery/cnot/circuit.stim (https://github.com/tqec/tqec, commit 05afa3753e28e95e5fade06731dadf8f1e62d722, Apache-2.0, TQEC contributors)",
+    "source_sha256": "1e5a0134244f91318bc26a2c52e7d591cc8a3d011cb2ccae0a87914a0ac3a544",
+    "workload_note": "be-a and be-b are two logical-observable claims on the same 81-qubit TQEC lattice-surgery CNOT circuit (256 detectors); zz-b uses that same circuit with one DETECTOR declaration deleted (255 detectors). All three claims enforce cut.after_tick = 7 and protect a single specified logical observable (be-a: obs 0; be-b and zz-b: obs 1); on the same raw zz circuit, claim zz-a (obs 0) is kernel-rejected by a 2-fault counterexample."
+  },
+  "build_condition_note": "All three refactored builds below imported pre-proved case-specific Signature.Tree distance modules (CaseC, CaseA, CaseB) and proved mechanical definitional equality dem = Case*.dem inside CertRefactored.lean; see e2e_benchmark.json for the cold benchmark generating fresh case proofs from raw .stim + .json inputs over a prebuilt StimCert library.",
+  "positive_cases": [
+    {
+      "case": "zz-b",
+      "host": "Mac Studio",
+      "cut_after_tick": 7,
+      "protected_observable": 1,
+      "detectors": 255,
+      "columns": 3359,
+      "distance": 3,
+      "v1_static_bucket_visits": 1128369,
+      "frozen_cert_sha256": "a2988ca6f135dfe33dd367ad81c80382f6269009d6b5c6a1a472961e95b9e986",
+      "distance_proof_module": "CaseC",
+      "distance_proof_sha256": "3b2516fb47575bcf6c9283556dc56e837f762be34ec9c4334375579de33da93e",
+      "single_core_build_s": 196.67,
+      "single_core_build_rss_gb": 10.88,
+      "single_core_fresh_s": 203.39,
+      "single_core_fresh_rss_gb": 10.49,
+      "two_worker_build_s": 117.55,
+      "two_worker_fresh_s": 218.06,
+      "axioms": ["propext", "Classical.choice", "Quot.sound"]
+    },
+    {
+      "case": "be-a",
+      "host": "MacBook Pro (M3 Max, 14-core, 36 GB RAM)",
+      "cut_after_tick": 7,
+      "protected_observable": 0,
+      "detectors": 256,
+      "columns": 3376,
+      "distance": 3,
+      "v1_static_bucket_visits": 2425014,
+      "frozen_cert_sha256": "e17ada24d70a6c67ad53b674c13ea694633480094646572d4b22b282218ebab2",
+      "distance_proof_module": "CaseA",
+      "distance_proof_sha256": "77fdd6f98611dc64e14306e32727a4171c0869722cbc3df56b0729cf5b82e771",
+      "two_worker_build_s": 184.0,
+      "two_worker_fresh_s": 318.39,
+      "two_worker_fresh_rss_gb": 10.53,
+      "axioms": ["propext", "Classical.choice", "Quot.sound"]
+    },
+    {
+      "case": "be-b",
+      "host": "Mac Studio",
+      "cut_after_tick": 7,
+      "protected_observable": 1,
+      "detectors": 256,
+      "columns": 3376,
+      "distance": 3,
+      "v1_static_bucket_visits": 1134166,
+      "frozen_cert_sha256": "d6246926defbde7f6acfb7c2db2f917fbdcba91f2c0f9a11417524409ba5f77d",
+      "distance_proof_module": "CaseB",
+      "distance_proof_sha256": "7a72dffb183e360d3387b82c2d600b2854cb031701899ddbb05f0a3d7377089d",
+      "two_worker_build_s": 104.17,
+      "two_worker_fresh_s": 223.63,
+      "two_worker_fresh_rss_gb": 10.53,
+      "axioms": ["propext", "Classical.choice", "Quot.sound"]
+    }
+  ],
+  "negative_controls": [
+    {"name": "DevRandomDetector", "host": "Mac Studio", "assertion": "backprop(...).isNone = true", "build_s": 1.38, "fresh_s": 29.28, "rc": 0, "axioms": ["propext"]},
+    {"name": "DevFalseDistance4", "host": "Mac Studio", "assertion": "not T3 and not Certified", "build_s": 2.35, "fresh_s": 31.27, "rc": 0, "axioms": ["propext", "Classical.choice", "Quot.sound"]},
+    {"name": "ZzBFalseDistance4", "host": "Mac Studio", "assertion": "not T3 and not Certified (d=4)", "build_s": 38.10, "fresh_s": 64.68, "rc": 0, "axioms": ["propext", "Classical.choice", "Quot.sound"]},
+    {"name": "ZzBRandomDetector", "host": "Mac Studio", "assertion": "backprop(...).isNone = true", "build_s": 20.46, "fresh_s": 47.88, "rc": 0, "axioms": ["propext"]},
+    {"name": "BeAFalseDistance4", "host": "Mac Studio", "assertion": "not T3 and not Certified (d=4)", "build_s": 45.94, "fresh_s": 76.89, "rc": 0, "axioms": ["propext", "Classical.choice", "Quot.sound"]},
+    {"name": "BeARandomDetector", "host": "Mac Studio", "assertion": "backprop(...).isNone = true", "build_s": 22.17, "fresh_s": 50.56, "rc": 0, "axioms": ["propext"]},
+    {"name": "BeBFalseDistance4", "host": "Mac Studio", "assertion": "not T3 and not Certified (d=4)", "build_s": 41.76, "fresh_s": 74.74, "rc": 0, "axioms": ["propext", "Classical.choice", "Quot.sound"]},
+    {"name": "BeBRandomDetector", "host": "Mac Studio", "assertion": "backprop(...).isNone = true", "build_s": 22.71, "fresh_s": 52.95, "rc": 0, "axioms": ["propext"]}
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "candidate": "gross_RS9_O13_MR9_P9_d12_r6",
+  "basis": "X",
+  "circuit": "circuits/gross_RS9_O13_MR9_P9_d12_r6_X.stim",
+  "circuit_sha256": "76a871cd12dd12609fa342e9b325850690e1ed561b334de2077628ad29dfe708",
+  "stock_active_sector_cols": 4464,
+  "stock_sector_is_exact": true,
+  "stock_full_dem_mixed_sector_instructions": 24912,
+  "corr_cols_added": 360,
+  "corr_mr_mixed_sector_cols": 0,
+  "total_cols": 4824,
+  "lower_bound": 12,
+  "upper_bound_witness_weight": 12,
+  "exact_finite_r6_distance": 12,
+  "completed_below_twelve": true,
+  "syndrome_logical_columns": null,
+  "direct_driver": "scripts/solve_o13_r6_corr.py",
+  "k11_ledger_file": "X.ledger.K11.cb7b0272309aa38f",
+  "k11_ledger_sha256": "f57fc23483479e38cd0d90b132311cce935e4f6397185f08a18c0d7a61122bab",
+  "k11_ledger_note": "Raw 4.8 MB task ledger is archived outside this lightweight package and verified by SHA-256 digest and contiguous task coverage 0..130930.",
+  "k11_total_tasks": 130931,
+  "k11_contiguous_task_range": "0..130930",
+  "phase_history": [
+    {
+      "phase": "initial_bounded_run_k1_to_k11_timeout",
+      "k_range": "K=1..10 exhausted; K=11 spent 600 s and timed out without writing the resumed ledger",
+      "wall_s": 748.081,
+      "status": "k10_exhausted_k11_timed_out"
+    },
+    {
+      "phase": "checkpointed_k11_pass1",
+      "k_range": "first 107,817 of 130,931 K=11 tasks saved into X.ledger.K11.cb7b0272309aa38f",
+      "search_s": 1200.0,
+      "wall_s": 1201.4,
+      "nodes": 2175687119,
+      "lookups": 602491823,
+      "status": "k11_checkpointed_timeout"
+    },
+    {
+      "phase": "checkpointed_k11_pass2_completion",
+      "k_range": "remaining 23,114 of 130,931 K=11 tasks exhausted",
+      "search_s": 87.49,
+      "wall_s": 88.724,
+      "nodes": 163900000,
+      "status": "k11_exhausted_best_none"
+    }
+  ],
+  "k11_checkpointed_passes_search_s": 1287.49,
+  "k11_checkpointed_passes_wall_s": 1290.124,
+  "k11_timing_note": "1,287.49 s search (1,290.124 s wall) covers only the two later checkpointed K=11 passes and excludes the earlier 748.081 s initial bounded run (which exhausted K<=10 and hit a separate 600 s K=11 timeout).",
+  "independence_note": "Direct R=6 full-DEM exhaustion is independent of the R_win=14 periodic-window reduction (it shares the underlying column builder and branch-and-bound search engine)."
+}

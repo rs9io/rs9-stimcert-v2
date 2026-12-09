@@ -1,0 +1,87 @@
+{
+  "benchmark_scope": "Cold per-case generation, Lean 4.36.0 compilation, and leanchecker --fresh replay from raw .stim + claim.json over a prebuilt StimCert Lean library (zero pre-proved distance-lemma reuse).",
+  "host": "Mac Studio (single-core lean -j1 under nice -n 19)",
+  "cases": [
+    {
+      "case": "gadget_feedback_xx_d3",
+      "circuit": "gadget_feedback_xx_d3.stim",
+      "circuit_sha256": "34a3b5f597db279a0746add604647d23260d6e4b7d0f5f958ae9f5e8554f7ef6",
+      "claim": "gadget_feedback_xx_d3.json",
+      "claim_sha256": "2ddf3088365c929747745d62f6b9928c1cddd1d86908123bd4470a4c1629d195",
+      "num_source_detectors": 72,
+      "num_augmented_detectors": 88,
+      "num_protected_bits": 5,
+      "num_columns": 1169,
+      "bst_nonzero_entries": 409,
+      "stage1_certify_py_s": 0.336,
+      "stage1_bst_emit_s": 0.0036,
+      "stage1_total_gen_s": 0.34,
+      "stage2_signature_lean_s": 0.462,
+      "stage2_cert_v2_lean_s": 32.155,
+      "stage2_cert_v2_max_rss_bytes": 1942880256,
+      "stage3_fresh_check_s": 66.681,
+      "stage3_fresh_max_rss_bytes": 1793425408,
+      "total_cold_e2e_s": 99.638,
+      "axioms": [
+        "'StimCertOut.certified' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'StimCertOut.tight' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "cert_v2_sha256": "54d349fa0765b98995cde6ed23cd72cafa14fc047d59789676236b3fe3fad3f7",
+      "cert_v2_olean_sha256": "95d6584d5abb332db61130380e4227acda35963efb1ff055272d7cbc608f7715",
+      "v1_baseline_comparator": {
+        "host": "Mac Studio (nice -n 19, 1 core)",
+        "recorded_at_aedt": "2026-12-06T08:16:00+11:00",
+        "cert_lean_sha256": "a5e0ada1bbb6be4c2ba1e420f6d9a676f087bc6566d766ef20a499d6d87be8bd",
+        "source_logs": "evidence_v2/gadget_feedback_xx_d3/{certify.log,build.log,leanchecker.log}",
+        "build_s": 163.83,
+        "build_max_rss_bytes": 4517036032,
+        "fresh_check_s": 158.31,
+        "fresh_max_rss_bytes": 4305534976,
+        "build_plus_fresh_s": 322.14,
+        "note": "certify.log records solver 0.1 s without full Python generation wall time, so total v1 E2E is > 322.14 s (> 3.23x speedup)."
+      }
+    },
+    {
+      "case": "zz-b",
+      "circuit": "case-zz.stim",
+      "circuit_sha256": "52897291bf1ead3093f805bef1a66b5ba3155655771b7cd606a4b24c18c655cf",
+      "claim": "case-zz.claim-b.json",
+      "claim_sha256": "34a664e3819d45bd1161d60a951aca135ba92c133a824e41c06aac1d6402497d",
+      "circuit_provenance": "TQEC gallery cnot/circuit.stim (commit 05afa375) with one DETECTOR declaration deleted",
+      "cut_after_tick": 7,
+      "protected_observable": 1,
+      "num_source_detectors": 255,
+      "num_augmented_detectors": 255,
+      "num_protected_bits": 1,
+      "num_columns": 3359,
+      "bst_nonzero_entries": 341,
+      "stage1_certify_py_s": 0.94,
+      "stage1_bst_emit_s": 0.0065,
+      "stage1_total_gen_s": 0.947,
+      "stage2_signature_lean_s": 0.331,
+      "stage2_cert_v2_lean_s": 260.916,
+      "stage2_cert_v2_max_rss_bytes": 11323260928,
+      "stage3_fresh_check_s": 305.989,
+      "stage3_fresh_max_rss_bytes": 10627874816,
+      "total_cold_e2e_s": 568.183,
+      "axioms": [
+        "'StimCertOut.certified' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'StimCertOut.tight' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "cert_v2_sha256": "70dffd47677228381a7cb16d9c5c2c404d0e5a3332164dd0b6cc9aee9fc4f2a9",
+      "cert_v2_olean_sha256": "0fe426a4a40be991ce6560b4038f18b08060155e81aafe95bb0351c7e6383109",
+      "v1_baseline_comparator": {
+        "host": "Mac Studio",
+        "command": "lean --tstack=4000000 .../zz-b/out/Cert.lean -o .../Cert.olean ...",
+        "cert_lean_sha256": "a2988ca6f135dfe33dd367ad81c80382f6269009d6b5c6a1a472961e95b9e986",
+        "algorithm": "b2Leaf low-10-bit bucket lookup (static 1,128,369 candidate visits on zz-b; quadratic worst-case complexity)",
+        "started_at_aedt": "2026-12-06T00:48:31+11:00",
+        "observed_still_running_at_aedt": "2026-12-09T01:37:29+11:00",
+        "censored_elapsed_s_lower_bound": 262138,
+        "speedup_e2e_lower_bound": "> 461.36x",
+        "speedup_compile_lower_bound": "> 1003.41x",
+        "note": "Censored lower bound: baseline lean process was still running without terminating at 72h 48m 58s elapsed (262,138 s) on 2026-12-09T01:37:29+11:00 (and still running at 81h 51m 58s on 2026-12-09T10:40:29+11:00)."
+      }
+    }
+  ]
+}

@@ -1,0 +1,334 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={StimCert v2: Verified Quantum State Semantics, Balanced-BST Fault-Distance Certification, and Correlated-Reset Separation on the IBM Gross Code},
+  pdfauthor={Dale Richards-Smith}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Ftwo}{\mathbb{F}_2}
+\newcommand{\Qomega}{\mathbb{Q}[\omega]}
+\newcommand{\Zgauss}{\mathbb{Z}[i]}
+
+\title{\textbf{StimCert v2: Verified Quantum State Semantics, Balanced-BST Fault-Distance Certification, and Correlated-Reset Separation on the IBM Gross Code}}
+
+\author{
+  Dale Richards-Smith\\
+  RS9 Systems (\href{https://rs9.com.au}{rs9.com.au})\\
+  \texttt{lab@rs9.com.au}
+}
+
+\date{December 2026}
+
+\begin{document}
+\emergencystretch=1.5em
+\maketitle
+
+\begin{abstract}
+Fault-tolerant quantum error-correction (QEC) circuits combine Clifford unitaries, mid-circuit measurements and resets, and classically controlled Pauli feedback, yet standard circuit-level verification relies on unverified Python scripts and heuristic distance estimators that can miss correlated physical faults or silently mask compilation defects. We present three mechanically verified contributions building on the Lean~4 StimCert framework. First, we replace StimCert v1's low-10-bit bucket \texttt{b2Leaf} distance-three kernel checker (quadratic worst-case complexity; $1{,}128{,}369$ static candidate visits on \texttt{zz-b}) with an $O(C \log C)$ balanced binary-search-tree dictionary proof (\texttt{Signature.distance\_three}) combined with chunked \texttt{List.all\_append} verification. Across three blind 81-qubit circuit/claim workloads derived from the TQEC gallery lattice-surgery CNOT circuit ($255$--$256$ detectors, $3{,}359$--$3{,}376$ columns), where the original v1 Lean builds remained uncompleted after more than $72.8$~hours each, our refactored certificates compile in $104.2$--$196.7$~seconds and pass independent \texttt{leanchecker --fresh} replay in $203.4$--$318.4$~seconds, while all eight negative controls reject invalid detectors and false $d=4$ claims. In a cold per-case end-to-end benchmark from raw \texttt{.stim} and \texttt{.json} inputs over a prebuilt \texttt{StimCert} library—including Python generation, BST synthesis, single-core Lean compilation, and cold fresh replay—the full pipeline finishes in $99.64$~s on the 41-qubit feedback gadget ($> 3.23\times$ faster than the archived $>322.14$~s v1 build+replay baseline) and $568.18$~s on \texttt{zz-b} ($> 461.36\times$ faster end-to-end and $> 1{,}003.41\times$ faster in Lean compilation than the censored $>262{,}138$~s v1 run). Second, we bridge StimCert's Heisenberg stabilizer-flow checker to exact arbitrary-qubit cyclotomic statevector and Kraus-branch semantics over $\Qomega$ ($\omega^4=-1$), covering Clifford unitaries, projective $Z/X$ measurements, resets, measure-and-reset (\texttt{MR}/\texttt{MRX}), classically controlled Pauli feedback, sequential composition, and uniform record-independent detector determinism, and instantiate the bridge end-to-end on the 41-qubit surface-code feedback circuit \texttt{gadget\_feedback\_xx\_d3}. Third, we extend periodic-window fault-distance certification~\cite{strikis2026sec,cheng2026tropidist} to correlated measure-and-reset (\texttt{MR}/\texttt{MRX}) faults spanning $\Delta t = 2$ rounds on the $[[144,12,12]]$ IBM Gross code~\cite{bravyi2024gross}. Using the conservative sufficient test window $R_{\mathrm{win}} = 14$, we prove $d_Z(R) = d_X(R) = 12$ for all $R \ge 1$ on the period-9 schedule \texttt{RS9\_O13\_MR9} conditionally on all-round bulk+terminal template invariance, exact active-sector lifting for stock projections, and pure-sector joint-MR bridges (verified directly via Stim~1.16.0 across $R \in \{1,2,3,6,7,14,15\}$, with an unconditional $R$-independent 12-site terminal readout upper bound and direct $R=6$ full-DEM $K=11$ exhaustion), whereas the same certifier exposes and physically replays weight-11 correlated-MR failures ($\mathrm{round\_span} = 3$) in both $Z$ and $X$ bases on the \texttt{Pan\_g10}-derived~\cite{pan2025gross} period-9 schedule \texttt{RS9\_g10\_MR9}.
+\end{abstract}
+
+\section{Introduction}
+Machine-checked certification of quantum error-correction circuits closes a persistent gap between abstract stabilizer codes and executable hardware schedules. In circuit-level fault tolerance, a single misordered entangling gate, a mis-indexed classical feedback record, or an unmodeled correlated error across a mid-circuit measure-and-reset (\texttt{MR}/\texttt{MRX}) instruction can reduce effective fault distance below code distance without tripping static code-level checks. Classical stabilizer-circuit verification with measurement-conditioned Pauli feedback has been analyzed algorithmically~\cite{paetznick2023verify}, while scalable circuit-distance computation relies on branch-and-bound and tropical/extended-code solvers~\cite{cheng2026tropidist,strikis2026sec}.
+
+The Lean~4~\cite{moura2021lean4} StimCert pipeline certifies flat \texttt{.stim}~\cite{gidney2021stim} circuits against a machine-readable claim (\texttt{Certified lines claim} and \texttt{Tight lines claim}), proving three properties inside the Lean kernel:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{T1/T2 (Stabilizer-Flow Correctness):} Exact backward propagation of logical observables, stabilizers, and deterministic detectors across Clifford gates, measurements, resets, and classically controlled Pauli feedback.
+  \item \textbf{T3 (Circuit-Level Fault Distance):} Lower bound $d$ on the minimum weight of any detector-undetected fault combination occurring after the claim's cut tick (\texttt{cut.after\_tick}) that flips the claim's protected logical observable(s) in the circuit's detector error model (DEM), paired with an explicit weight-$d$ tightness witness.
+\end{itemize}
+
+Three structural bottlenecks limited practical deployment of the initial framework:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Quadratic Worst-Case Kernel Bottleneck for $d \ge 3$:} The v1 distance-three checker (\texttt{b2Leaf}) indexed columns in a low-10-bit hash bucket table inside the Lean kernel, retaining quadratic worst-case complexity. On 81-qubit circuits with $C \approx 3{,}360$ DEM columns and 255--256-bit detector masks, static candidate-visit counts reach $1{,}128{,}369$ (\texttt{zz-b}) to $2{,}425{,}014$ (\texttt{be-a}), and single-core Lean compilation remained uncompleted after more than $72.8$~hours per workload.
+  \item \textbf{Semantics Gap from Pauli Frames to Quantum States:} Stabilizer-flow checking (\texttt{StimCert.Gen.Flow}) operates symbolically on Pauli strings and record bitmasks. Closing the soundness trust boundary requires proving in Lean that every accepted flow implies exact eigenstate and uniform record-independent detector equations on every Kraus branch of an arbitrary-qubit quantum statevector under the noiseless execution relation, including non-trivial classical feedback from mid-circuit \texttt{MR}/\texttt{MRX}.
+  \item \textbf{Correlated Measure-and-Reset Faults on High-Distance qLDPC Schedules:} Standard Stim DEMs model readout error and post-reset preparation error as independent single-fault events. On hardware where a single physical \texttt{MR}/\texttt{MRX} malfunction flips both the measurement record and the post-reset ancilla state simultaneously, a weight-1 fault spans $\Delta t = 2$ detector rounds. On the $[[144,12,12]]$ IBM Gross bivariate-bicycle code~\cite{bravyi2024gross}, merging Guancheng Pan's period-10 schedule \texttt{Pan\_g10}~\cite{pan2025gross} into a period-9 \texttt{MR}/\texttt{MRX} schedule (\texttt{RS9\_g10\_MR9}) preserves $d=12$ under independent noise and even under $R=2$ correlated-MR checks, yet drops to $d \le 11$ at $R=3$ and $R=14$ under correlated-MR noise (and exact $d=11$ for all $R \ge 3$ under the periodic-window invariance premise). Isolating a period-9 schedule that resists correlated-MR faults requires extending the periodic-window reduction~\cite{strikis2026sec} to $\Delta t = 2$ bridges using the exact \texttt{TropiDist} solver~\cite{cheng2026tropidist} and verifying both positive and negative schedules against raw circuit simulation.
+\end{enumerate}
+
+Our novel contributions are: (1) the $O(C \log C)$ Lean \texttt{Signature.Tree} plus chunked \texttt{List.all\_append} distance-three certification and cold per-case end-to-end benchmark; (2) the Lean~4 exact $\Qomega$ Kraus-branch statevector semantics bridge for StimCert with uniform detector determinism and 41-qubit feedback instantiation; and (3) the correlated-MR ($\Delta t = 2$) distance-12 versus distance-11 separation between \texttt{RS9\_O13\_MR9} and \texttt{Pan\_g10}-derived \texttt{RS9\_g10\_MR9}.
+
+\section{Balanced-BST Distance Certification and Cold End-to-End Benchmark}
+
+\subsection{From Bucketed Pairwise Trees to $O(C \log C)$ Signature Dictionaries}
+Let $D = \{(h_i, \ell_i)\}_{i=1}^{C}$ denote the list of DEM columns extracted from a circuit, where $h_i \in \mathbb{N}$ encodes the detector-flip bitmask and $\ell_i \in \mathbb{N}$ encodes the protected logical-observable bitmask. A circuit has distance at least $3$ (\texttt{dem.HasDistanceAtLeast 3}) if and only if:
+\begin{enumerate}[leftmargin=1.5em]
+  \item No single column has $h_i = 0$ and $\ell_i \neq 0$ (no weight-1 undetected logical error); and
+  \item No pair of columns $(h_i, \ell_i), (h_j, \ell_j)$ satisfies $h_i \oplus h_j = 0$ and $\ell_i \oplus \ell_j \neq 0$ (no weight-2 undetected logical error).
+\end{enumerate}
+
+Because bitwise XOR on $\mathbb{N}$ cancels identical operands ($a \oplus b = 0 \implies a = b$), both conditions hold simultaneously if and only if there exists a total function $f : \mathbb{N} \to \mathbb{N}$ such that $f(0) = 0$ and $\ell_i = f(h_i)$ for every $(h_i, \ell_i) \in D$.
+
+\begin{theorem}[\texttt{Signature.distance\_three}, formalized in \texttt{Signature.lean}]
+Let \texttt{dem : DemProblem} and let \texttt{f : Nat -> Nat} satisfy \texttt{f 0 = 0} and \texttt{dem.cols.all (fun c => c.obsMask == f c.detMask) = true}. Then \texttt{dem.HasDistanceAtLeast 3}.
+\end{theorem}
+
+\begin{proof}[Formalization overview]
+In \texttt{Signature.lean}, we define a binary search tree \texttt{Signature.Tree} storing only the distinct entries $(h, \ell)$ with $\ell \neq 0$ (returning $0$ on lookup miss) and prove \texttt{distance\_three} via bitwise XOR cancellation (\texttt{congrArg} and \texttt{Nat.xor\_assoc}): for weight-1 errors, $h_i = 0 \implies \ell_i = f(0) = 0$; for weight-2 errors, $h_i \oplus h_j = 0 \implies h_i = h_j \implies \ell_i = f(h_i) = f(h_j) = \ell_j \implies \ell_i \oplus \ell_j = 0$.
+\end{proof}
+
+A second practical bottleneck in Lean~4 kernel reduction is monolithic list traversal: invoking a single \texttt{decide +kernel} over a concatenated 3,359-element list causes elaborator and kernel memory blowup. Instead, we exploit the 64-column chunk tree already emitted by the certificate generator (\texttt{demCols\_c0}, \ldots, \texttt{demCols\_c52}, grouped hierarchically via \texttt{++}), proving \texttt{ok\_demCols\_c$k$ : demCols\_c$k$.all sigValid = true := by decide +kernel} per chunk and combining all chunks in milliseconds via \texttt{simp only [..., List.all\_append, ..., Bool.and\_self]}.
+
+\subsection{Whole-Circuit Blind Workloads and Negative Controls}
+We evaluated \texttt{Signature.distance\_three} on three blind 81-qubit circuit/claim workloads derived from a single underlying circuit design in the TQEC gallery (\texttt{github.com/tqec/tqec}, commit \texttt{05afa375}, \texttt{docs/media/gallery/cnot/circuit.stim}, Apache-2.0, TQEC contributors). All three claims enforce \texttt{cut.after\_tick = 7} (certifying faults occurring after tick~7, excluding first-round initialization faults) and protect a single specified logical observable: \texttt{be-a} certifies \texttt{observable 0} ($+X_{23}X_{24}X_{25}$) and \texttt{be-b} certifies \texttt{observable 1} ($+X_{67}X_{68}X_{69}$) on the unmodified lattice-surgery CNOT circuit ($256$ detectors, $3{,}376$ columns), while \texttt{zz-b} certifies \texttt{observable 1} on the same circuit with one \texttt{DETECTOR} declaration deleted ($255$ detectors, $3{,}359$ columns). This observable-and-cut specification is operationally load-bearing: on the same raw \texttt{zz} circuit, the companion claim \texttt{zz-a} (claiming $d=3$ for \texttt{observable 0}) is kernel-rejected (\texttt{not\_certified : $\neg$Certified lines claim}, $39.9$~s build) by a concrete two-fault counterexample (\texttt{IZ} on qubits $(19,27)$ at instruction $413$ and \texttt{IZ} on qubits $(35,42)$ at instruction $399$) that fires zero detectors and flips \texttt{observable 0}.
+
+Table~\ref{tab:three-cases} summarizes the refactored whole-circuit verifications (and eight negative controls in Table~\ref{tab:neg-controls}) on Lean~4.36.0 with independent \texttt{leanchecker --fresh} replay. To keep experimental conditions explicit: in Table~\ref{tab:three-cases}, \texttt{zz-b} and \texttt{be-b} ran on a Mac Studio workstation while \texttt{be-a} ran on a MacBook Pro (M3 Max, 2-worker Lake build), and all three refactored builds imported pre-proved case-specific \texttt{Signature.Tree} distance modules (\texttt{CaseC}, \texttt{CaseA}, \texttt{CaseB}) while mechanically proving definitional equality \texttt{dem = Case*.dem} inside the whole-circuit certificate. (The cold end-to-end benchmark in Section~\ref{sec:cold-e2e} eliminates this pre-proved module import.)
+
+\begin{table}[t]
+\centering
+\caption{Refactored whole-circuit Lean~4.36.0 certification on the three blind TQEC CNOT circuit/claim workloads ($d=3$, all with \texttt{cut.after\_tick = 7} protecting the indicated observable), importing pre-proved case-specific \texttt{Signature.Tree} modules (\texttt{CaseC}/\texttt{CaseA}/\texttt{CaseB}) with mechanical \texttt{dem} equality, compared with the censored v1 baseline builds on the Mac Studio (still running without terminating as of 2026-12-09 01:37 AEDT). All refactored proofs pass \texttt{leanchecker --fresh} using standard axioms \texttt{[propext, Classical.choice, Quot.sound]}.}
+\label{tab:three-cases}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lllrrrrrr@{}}
+\toprule
+Workload & Scope (Cut / Obs) & v2 Host & Dets / Cols & v1 Static Visits & v1 Baseline (Studio, 1c) & v2 Build (1c / 2w) & v2 Fresh Replay & Peak RSS \\
+\midrule
+\texttt{zz-b} & $> \text{tick } 7$, obs 1 & Mac Studio & 255 / 3,359 & 1,128,369 & $> 72.8\text{ h}$ (running) & 196.67 s / 117.55 s & 203.39 s / 218.06 s & 10.88 GB \\
+\texttt{be-a} & $> \text{tick } 7$, obs 0 & MacBook Pro (M3 Max) & 256 / 3,376 & 2,425,014 & $> 72.7\text{ h}$ (running) & --- / 184.00 s & --- / 318.39 s & 10.53 GB \\
+\texttt{be-b} & $> \text{tick } 7$, obs 1 & Mac Studio & 256 / 3,376 & 1,134,166 & $> 72.7\text{ h}$ (running) & --- / 104.17 s & --- / 223.63 s & 10.53 GB \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+All eight negative controls compiled on the Mac Studio and passed \texttt{leanchecker --fresh} (Table~\ref{tab:neg-controls}), proving \texttt{backprop(...).isNone = true} on corrupted detectors and $\neg\mathrm{T3} \land \neg\mathrm{Certified}$ when the claimed distance is raised to $d=4$ on these $d=3$ circuits.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Kernel-checked negative controls across the development circuit and all three blind workloads (Mac Studio, Lean~4.36.0, \texttt{leanchecker --fresh} exit 0).}
+\label{tab:neg-controls}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Control Module & Proved Refutation & Build (s) & Fresh Replay (s) \\
+\midrule
+\texttt{DevRandomDetector} & \texttt{backprop(...).isNone = true} & 1.38 & 29.28 \\
+\texttt{DevFalseDistance4} & $\neg\mathrm{T3} \land \neg\mathrm{Certified}$ ($d=4$) & 2.35 & 31.27 \\
+\texttt{ZzBRandomDetector} & \texttt{backprop(...).isNone = true} & 20.46 & 47.88 \\
+\texttt{ZzBFalseDistance4} & $\neg\mathrm{T3} \land \neg\mathrm{Certified}$ ($d=4$) & 38.10 & 64.68 \\
+\texttt{BeARandomDetector} & \texttt{backprop(...).isNone = true} & 22.17 & 50.56 \\
+\texttt{BeAFalseDistance4} & $\neg\mathrm{T3} \land \neg\mathrm{Certified}$ ($d=4$) & 45.94 & 76.89 \\
+\texttt{BeBRandomDetector} & \texttt{backprop(...).isNone = true} & 22.71 & 52.95 \\
+\texttt{BeBFalseDistance4} & $\neg\mathrm{T3} \land \neg\mathrm{Certified}$ ($d=4$) & 41.76 & 74.74 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Cold Per-Case End-to-End Benchmark from Raw \texttt{.stim} Inputs}\label{sec:cold-e2e}
+To verify that no hidden cost is shifted into offline preprocessing, we benchmarked the full per-case pipeline on the Mac Studio starting from unmodified raw \texttt{.stim} and \texttt{.json} claim files using \texttt{scripts/benchmark\_e2e\_v2.py}, over a prebuilt \texttt{StimCert} Lean library and with zero reuse of pre-proved distance modules:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Stage 1 (Python Generation + BST/Chunk Synthesis):} Full circuit parsing, flow analysis, DEM extraction, tightness-witness synthesis, balanced BST construction from \texttt{dem\_columns.json}, and emission of chunked \texttt{CertV2.lean}.
+  \item \textbf{Stage 2 (Cold Single-Core Lean Build):} \texttt{lean -j1} compilation of \texttt{Signature.lean} and \texttt{CertV2.lean}.
+  \item \textbf{Stage 3 (Cold Independent Kernel Replay):} \texttt{leanchecker --fresh -v CertV2}.
+\end{enumerate}
+
+Table~\ref{tab:e2e-bench} reports the measured single-core wall-clock times and peak memory alongside the dated v1 comparators archived in \texttt{data/e2e\_benchmark.json}. Python certificate and BST generation accounts for under 0.4\% of total runtime. On \texttt{zz-b}, total cold per-case certification finishes in $568.18$~s ($9.47$~min) versus the censored Mac Studio v1 baseline run (\texttt{Cert.lean} SHA-256 \texttt{a2988ca6...}, started 2026-12-06 00:48 AEDT, still running without terminating at $>262{,}138$~s on 2026-12-09 01:37 AEDT), yielding lower bounds of $> 461.36\times$ end-to-end and $> 1{,}003.41\times$ on Lean compilation alone. On \texttt{gadget\_feedback\_xx\_d3} ($72$ source detectors; $88$ detectors in its augmented distance DEM), cold per-case certification finishes in $99.64$~s versus the archived 2026-12-06 Mac Studio v1 comparator ($163.83$~s build + $158.31$~s fresh replay $= 322.14$~s excluding unrecorded Python generation time, i.e., $> 322.14$~s total, giving a $> 3.23\times$ end-to-end speedup).
+
+\begin{table}[t]
+\centering
+\caption{Cold per-case single-core benchmark from raw \texttt{.stim} + \texttt{claim.json} inputs over a prebuilt \texttt{StimCert} library (Mac Studio, zero pre-proved distance-lemma reuse, Lean~4.36.0, \texttt{leanchecker --fresh}).}
+\label{tab:e2e-bench}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Circuit & Cols & BST Nodes & Stage 1 (Py+BST) & Stage 2 (\texttt{lean -j1}) & Stage 3 (\texttt{fresh}) & Total E2E & Peak RSS \\
+\midrule
+\texttt{gadget\_feedback\_xx\_d3} & 1,169 & 409 & 0.34 s & 32.62 s & 66.68 s & 99.64 s & 1.81 GiB \\
+\texttt{zz-b} (TQEC 81q) & 3,359 & 341 & 0.95 s & 261.25 s & 305.99 s & 568.18 s & 10.55 GiB \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Exact Quantum State Semantics Bridge in Lean~4}
+
+\subsection{Explicit Kraus-Adjoint Verification and Negative Controls (\texttt{XFeedbackControl.lean})}
+To ground measurement-and-reset plus classical feedback semantics before lifting to arbitrary circuits, \texttt{lean/XFeedbackControl.lean} proves exact matrix-entry Kraus-adjoint equalities over $\Zgauss$ for 1-qubit \texttt{MX} (\texttt{mxAdjoint1}), 1-qubit \texttt{MRX} (\texttt{mrxAdjoint1}), and 2-qubit \texttt{MRX 0; feedback p [(1,1)]} across all Pauli feedback operators $p \in \{I,X,Y,Z\}$ (\texttt{mrxFeedbackAdjoint2}), all sign bits, and both record-inclusion bits. It also proves five negative controls covering symbolic and statevector rejections:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Flipped sign (\texttt{neg\_flipped\_sign}):} Rejects wrong sign on $-X_0 Z_1$ for \texttt{MRX 0; CX rec[-1] 1}.
+  \item \textbf{Dropped measurement record (\texttt{neg\_dropped\_record\_mrx}, \texttt{neg\_dropped\_record\_feedback}):} Rejects omitting the measurement bit from the propagated record mask.
+  \item \textbf{Post-only reset fallacy (\texttt{neg\_post\_only\_anticomm}, \texttt{neg\_post\_only\_statevector}):} \texttt{neg\_post\_only\_anticomm} proves symbolic rejection of a post-only predicate, while \texttt{neg\_post\_only\_statevector} constructs the concrete input state $|{-}, 0\rangle$, where qubit~0 is reset to $|{+}\rangle$ (stabilized by $+X_0$), yet the nonzero $b=\text{true}$ Kraus branch produces $|{+}, 1\rangle$ whose $Z_1$ eigenvalue is $-1 \neq +1$.
+\end{itemize}
+
+\subsection{Arbitrary-Qubit Cyclotomic Statevector Semantics (\texttt{StateBridge.lean})}
+To represent normalized Clifford gates ($H$ requires $1/\sqrt{2}$, $S$ requires $i$) without floating-point or real-analysis axioms, \texttt{lean/StateBridge.lean} constructs the exact cyclotomic field $\Qomega$ with $\omega^4 = -1$, embedding $i = \omega^2$ and $1/\sqrt{2} = (\omega - \omega^3)/2$. Arbitrary-qubit quantum states are modeled as amplitude functions \texttt{State := Nat -> C8} indexed by computational basis bitstrings, supporting arbitrary numbers of passive spectator qubits under a noiseless branchwise execution relation (\texttt{ExecProg}).
+
+Over \texttt{State}, we define normalized Clifford unitaries (\texttt{applyH}, \texttt{applyS}, \texttt{applyCX}, \texttt{applyCZ}, \texttt{applyPauli1}), normalized measurement projectors (\texttt{krausMeasZ}, \texttt{krausMeasX}) and reset Kraus operators (\texttt{krausResetZ}, \texttt{krausResetX}), and classically record-conditioned feedback, proving exact amplitude-level identities including Hadamard involution (\texttt{applyH\_invol}, $H^2 = I$), measurement-projector completeness (\texttt{krausMeasZ\_complete}, \texttt{krausMeasX\_complete}), and Hadamard conjugacy (\texttt{krausMeasX\_eq\_H\_measZ\_H}, \texttt{krausResetX\_eq\_H\_resetZ\_H}).
+
+\begin{theorem}[Soundness of StimCert Flow Semantics, \texttt{StateBridge.lean}]\label{thm:state-bridge}
+For every flat \texttt{.stim} program \texttt{prog} satisfying the index-bound side condition \texttt{checkProgWF prog 0 = true} (enforcing qubit and measurement indices $< 2^{20}$ and distinct measurement targets, assuming separate frontend validation of measurement-count lookbacks so \texttt{Nat} subtraction does not saturate on out-of-range \texttt{rec[-k]}), every valid backpropagation step satisfies exact branchwise eigenstate preservation (\texttt{backprop\_state\_sound}). By sequential induction over \texttt{prog}, the checked flow predicates imply exact Kraus-branch statevector equations for:
+\begin{enumerate}[leftmargin=1.5em]
+  \item Output logical and stabilizer eigenstates (\texttt{T1\_state\_sound}, \texttt{T2\_state\_sound}), with sign conditioned on the realized classical measurement record bitstring; and
+  \item \textbf{Uniform record-independent detector determinism (\texttt{detectors\_state\_sound}):} for every detector $e \in \texttt{detList prog}$ with well-formed prefix, there exists a single uniform bit $b \in \texttt{Bool}$—independent of the measurement record \texttt{rec}, input code state $\psi$, and output Kraus branch $\psi'$—such that on every nonzero-amplitude execution $\texttt{ExecProg (prog.take e.1) 0 }\psi\texttt{ rec }\psi'$ from any state $\psi \in \texttt{InCodeSpace}$, the detector parity satisfies $\texttt{recParity (recMask e.2) rec} = b$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{End-to-End Instantiation on a 41-Qubit Feedback Circuit (\texttt{InstantiateHeldBack.lean})}
+We instantiate \texttt{StateBridge.lean} on a verbatim copy (\texttt{lean/HeldBackGadgetFeedbackCert.lean}, SHA-256 \texttt{a5e0ada1bbb6be4c...}) of the 41-qubit surface-code feedback certificate \texttt{gadget\_feedback\_xx\_d3} ($72$ source detectors), which actively applies multi-target record-conditioned feedback \texttt{CX rec[-3] 4 rec[-3] 11 rec[-3] 18} (witnessed by \texttt{gadget\_feedback\_has\_feedback\_inst}). \texttt{InstantiateHeldBack.lean} proves exact statevector theorems \texttt{gadget\_feedback\_T1\_state}, \texttt{gadget\_feedback\_T2\_state}, \texttt{gadget\_feedback\_post\_matches\_input}, and uniform record-independent 72-detector determinism (\texttt{gadget\_feedback\_detectors\_state}) for any input state in the code space with eigenvalue $(-1)^m$ under $+X_2 X_4 X_9 X_{11} X_{16} X_{18}$. Table~\ref{tab:state-bridge} records compile times, peak memory, and independent \texttt{leanchecker --fresh} results for all three modules.
+
+\begin{table}[t]
+\centering
+\caption{Lean~4.36.0 compilation and independent \texttt{leanchecker --fresh} verification for the quantum state semantics bridge (updated after quantifier-order verification).}
+\label{tab:state-bridge}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+Module & Build (s) & Build RSS & Fresh Replay (s) & Fresh RSS & Axioms \\
+\midrule
+\texttt{XFeedbackControl.lean} & 17.74 & 1.75 GB & 38.11 & 1.48 GB & \texttt{[propext]} \\
+\texttt{StateBridge.lean} & 24.85 & 1.14 GB & 44.40 & 0.59 GB & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\texttt{InstantiateHeldBack.lean} & 1.13$^\dagger$ & 0.62 GB & 254.36 & 4.32 GB & \texttt{[propext, Classical.choice, Quot.sound]} \\
+\bottomrule
+\end{tabular}}
+\\[2pt]
+\footnotesize{$^\dagger$Imports compiled 41-qubit base certificate \texttt{HeldBackGadgetFeedbackCert.lean} (\texttt{245.19 s} build, \texttt{4.56 GB} RSS); \texttt{leanchecker --fresh} verifies the full transitive closure.}
+\end{table}
+
+\section{Correlated-MR Distance-12 Separation on the IBM Gross Code}
+
+\subsection{Correlated Measure-and-Reset Fault Model and Schedule Provenance}
+In repeated syndrome extraction of the $[[144,12,12]]$ IBM Gross code~\cite{bravyi2024gross} ($72$ $X$-checks and $72$ $Z$-checks, $288$ physical qubits including ancillas), a period-9 circuit replaces separate reset and measurement layers with fused \texttt{MR} (for $Z$-ancillas) and \texttt{MRX} (for $X$-ancillas) instructions. As our positive control, \texttt{RS9\_g10\_MR9} applies this period-9 merged-\texttt{MR} transformation to Guancheng Pan's period-10 distance-12 schedule \texttt{Pan\_g10}~\cite{pan2025gross}; our candidate schedule \texttt{RS9\_O13\_MR9} is an alternative period-9 merged-\texttt{MR} schedule constructed for correlated-MR resilience.
+
+Under standard independent circuit noise, a measurement flip and a post-reset preparation flip are modeled as two distinct weight-1 faults. Under a physically realistic correlated-MR fault model, a single weight-1 event on an ancilla undergoing \texttt{MR} at round $t_{\mathrm{mr}} \in \{0, \ldots, R-2\}$ simultaneously flips the classical measurement record and injects a post-reset Pauli error ($X;\,\texttt{MR};\,X$ for $Z$-checks and $Z;\,\texttt{MRX};\,Z$ for $X$-checks). Because each bulk detector compares consecutive rounds $(t, c)$ and $(t+1, c)$ on check $c$, the middle detector $(t_{\mathrm{mr}}+1,c)$ cancels modulo~2, leaving the $\Delta t = 2$ pure-sector column
+\begin{equation}\label{eq:corr-mr-col}
+  \mathrm{col}_{\mathrm{corr}}(t_{\mathrm{mr}}, c) = \bigl(\{(t_{\mathrm{mr}}, c),\; (t_{\mathrm{mr}} + 2, c)\},\; \ell = 0\bigr),
+  \qquad 0 \le t_{\mathrm{mr}} \le R - 2.
+\end{equation}
+We verified Eq.~\eqref{eq:corr-mr-col} directly against raw \texttt{stim.FlipSimulator} (Stim~1.16.0) across $R \in \{1, 2, 3, 6, 7, 14, 15\}$ for both schedules and both bases: every joint \texttt{MR}/\texttt{MRX} fault location—specifically all $720$ joint locations at $R=6$ ($360$ active pure-sector columns) and all $1{,}872$ joint locations at $R=14$ ($936$ active pure-sector columns) per schedule and basis—produces $0$ mixed-sector columns, $0$ nonzero observable flips, and exact set equality to Eq.~\eqref{eq:corr-mr-col}. Separately, the witness-replay mapper (\texttt{scripts/replay\_corr\_11\_witness.py}) enumerates all $94{,}320$ physical fault mechanisms (ordinary plus correlated) at $R=6$ and all $218{,}736$ mechanisms at $R=14$ to map abstract DEM columns back to pairwise distinct physical fault locations.
+
+\subsection{Conditional Periodic-Window Reduction ($R_{\mathrm{win}} = 14$) and Unconditional Upper Bound}
+Let $\pi : (h, \ell) \mapsto (\mathrm{collapse}(h), \ell)$ be the time-collapse projection mapping a multi-round DEM column to its spatial check parity modulo~2 across all time layers~\cite{strikis2026sec}. Consider the following all-round structural invariance premise for a period-9 Gross schedule:
+\begin{enumerate}[leftmargin=1.5em]
+  \item \textbf{Round-translation template union:} For every $R \ge 1$, the stock active-sector DEM column set is the exact union of $R$ translated copies of a single 720-column interior template plus a 144-column terminal-layer template satisfying $\mathrm{ref}_{\mathrm{term}} \subseteq \mathrm{bulk}_{\mathrm{single}} \subseteq \mathrm{ref}_{\mathrm{bulk}}$ (total $720R + 144$ columns, matching the period-10 separate-reset DEM).
+  \item \textbf{Unit non-zero-image span and extended code distance:} Every stock column with $\pi(h,\ell) \neq (0,0)$ has round span $\Delta t \le 1$, zero vertical cancellation ($\mathrm{popcount}(h) = \mathrm{popcount}(\mathrm{collapse}(h))$), and projects onto an extended spatial code $\mathcal{C}_{\mathrm{ext}}$ of exact minimum distance $d_{\mathrm{ext}} = 10$.
+  \item \textbf{Exact active-sector lifting for stock DEM projections and pure-sector joint-MR bridges:} Although the full stock DEM contains cross-sector error instructions (for example, $24{,}912$ error instructions fire detectors in both sectors in each 6-round \texttt{RS9\_O13\_MR9} stock DEM), every nonzero projection onto the active memory-basis sector has an equal-weight pure-sector representative in the full DEM (\texttt{sector\_is\_exact = True} across all $4{,}464$ distinct stock projections at $R=6$ and all $10{,}224$ at $R=14$, so the active-sector projection preserves circuit distance exactly). For the added joint \texttt{MR}/\texttt{MRX} faults specifically, every joint location produces $0$ mixed-sector columns and $0$ nonzero observable flips, contributing only the pure-sector $\Delta t = 2$ columns $\{(t_{\mathrm{mr}},c),(t_{\mathrm{mr}}+2,c)\}$ ($0 \le t_{\mathrm{mr}} \le R-2$). Every zero-image column ($\pi(h,\ell) = (0,0)$) in the projected sector is therefore either an ordinary readout flip $\{(t,c),(t+1,c)\}$ ($\Delta t = 1$) or a correlated-MR fault $\{(t_{\mathrm{mr}},c),(t_{\mathrm{mr}}+2,c)\}$ ($\Delta t = 2$).
+\end{enumerate}
+For both \texttt{RS9\_O13\_MR9} and \texttt{RS9\_g10\_MR9} (in both $Z$ and $X$ bases), our certifier verifies properties (1)--(3)—specifically template union, \texttt{sector\_is\_exact} on all stock projections, and zero mixed-sector columns on all added joint \texttt{MR}/\texttt{MRX} locations—computationally via Stim~1.16.0 across seven round counts $R \in \{1, 2, 3, 6, 7, 14, 15\}$.
+
+\begin{theorem}[Conditional Correlated-MR Window Reduction, $R_{\mathrm{win}} = 14$]\label{thm:rwin14}
+Assuming the all-round structural invariance premise (1)--(3) holds for every $R \ge 1$ with $d_{\mathrm{ext}} = 10$, a correlated-MR undetected logical error of weight $w \le 11$ exists at some round count $R \ge 1$ if and only if one exists at the conservative sufficient test window $R_{\mathrm{win}} = 14$.
+\end{theorem}
+
+\begin{proof}
+Let $F = F_{\mathrm{nz}} \cup F_0$ be a minimum-weight undetected logical error at round count $R \ge 1$ with $|F| \le 11$, partitioned into non-zero-image faults $F_{\mathrm{nz}}$ and zero-image faults $F_0$ (readout or correlated-MR). Since $\pi(F) = \pi(F_{\mathrm{nz}})$ is a nonzero logical error of $\mathcal{C}_{\mathrm{ext}}$, we have $|F_{\mathrm{nz}}| \ge d_{\mathrm{ext}} = 10$ (and no projected column repeats, else canceling the duplicate pair leaves a logical of weight $\le 9 < d_{\mathrm{ext}}$). Thus either:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Case 1:} $|F_{\mathrm{nz}}| = 10$ and $|F_0| \le 1$, so $F_{\mathrm{nz}}$ projects to a strict weight-10 logical of $\mathcal{C}_{\mathrm{ext}}$ and $F_0$ contains at most one zero-image bridge ($\Delta t = 1$ readout or $\Delta t = 2$ correlated-MR); or
+  \item \textbf{Case 2:} $|F_{\mathrm{nz}}| = 11$ and $|F_0| = 0$, so $F_{\mathrm{nz}}$ projects to a strict weight-11 logical of $\mathcal{C}_{\mathrm{ext}}$.
+\end{itemize}
+By minimality, the bipartite incidence graph of $F$ on detector time layers is connected (any disconnected logical component would have strictly smaller weight). In Case~1, $10$ faults of span $\le 1$ plus at most $1$ bridge of span $\le 2$ connected in time satisfy $t_{\max} - t_{\min} \le 10 \cdot 1 + 1 \cdot 2 = 12$; in Case~2, $11$ faults of span $\le 1$ satisfy $t_{\max} - t_{\min} \le 11$. Hence $t_{\max} - t_{\min} \le 12$ in all cases.
+
+Under premises (1)--(3), shifting $F$ so that $t_{\min} = 0$ places its entire detector support inside layers $\{0, \ldots, 12\}$—all available as bulk layers already at $R = 13$—and therefore certainly inside $\mathrm{cols}_{\mathrm{corr}}(14)$ at the conservative test window $R_{\mathrm{win}} = 14$ (which adds a 1-round margin). Conversely, for every $1 \le R \le 13$, direct subset inclusion $\mathrm{cols}_{\mathrm{corr}}(R) \subseteq \mathrm{cols}_{\mathrm{corr}}(14)$ holds because $\mathrm{ref}_{\mathrm{term}} \subseteq \mathrm{bulk}_{\mathrm{single}} \subseteq \mathrm{ref}_{\mathrm{bulk}}$ and $\{0, \ldots, R-2\} \subseteq \{0, \ldots, 12\}$.
+\end{proof}
+
+\begin{remark}
+The span bound $t_{\max} - t_{\min} \le 12$ establishes that $R = 13$ (and conservatively $R_{\mathrm{win}} = 14$) is \emph{sufficient} under premises (1)--(3); it does not prove minimality or rule out smaller windows such as $R = 6$ or $7$.
+\end{remark}
+
+\begin{proposition}[Unconditional All-Round Upper Bound $d_Z(R), d_X(R) \le 12$]\label{prop:upper-bound}
+For every round count $R \ge 1$, both \texttt{RS9\_O13\_MR9} and \texttt{RS9\_g10\_MR9} satisfy $d_Z(R) \le 12$ and $d_X(R) \le 12$.
+\end{proposition}
+
+\begin{proof}
+At the end of the $R$-round memory circuit (\texttt{periodic\_circuits.py}), the generator appends a terminal data-readout layer independent of $R$: \texttt{X\_ERROR} on all 144 data qubits followed by \texttt{M} ($Z$-basis), or \texttt{Z\_ERROR} followed by \texttt{MX} ($X$-basis). Each terminal detector XORs the final data readouts on one check's 6-qubit stabilizer support with the $(R-1)$-th ancilla measurement, and each of the 12 \texttt{OBSERVABLE\_INCLUDE} declarations XORs only final data readouts on a bare logical operator of the $[[144,12,12]]$ Gross code. Injecting a weight-12 bare $X$-logical ($Z$-basis) or $Z$-logical ($X$-basis) onto those 12 terminal data-readout error sites commutes with every stabilizer check (flipping $0$ terminal detectors and $0$ earlier detectors) while anticommuting with at least one logical observable. Thus a weight-12 undetected logical exists for every $R \ge 1$ (confirmed directly in raw Stim at $R=1$ and $R=6$: 12-site \texttt{X\_ERROR} witness flipping observables $[2,4,5,11]$ in $Z$-basis, and 12-site \texttt{Z\_ERROR} witness flipping observables $[0,2,3,4,5,6,8,9,10,11]$ in $X$-basis).
+\end{proof}
+
+\subsection{Exact Separation at $R_{\mathrm{win}} = 14$: \texttt{RS9\_O13\_MR9} vs.\ \texttt{RS9\_g10\_MR9}}
+Using the verified 72-element spatial translation symmetry of the physical DEM on the $6 \times 12$ torus and the exact \texttt{TropiDist} branch-and-bound solver~\cite{cheng2026tropidist}, \texttt{scripts/certify\_o13\_all\_R\_corr\_mr.py} enumerates every strict weight-10 and weight-11 orbit of $\mathcal{C}_{\mathrm{ext}}$ and solves the exact time-lifting subproblem at $R_{\mathrm{win}} = 14$ (admitting both $\Delta t = 1$ readout and $\Delta t = 2$ correlated-MR bridges on touched checks). Table~\ref{tab:gross-all-r} summarizes the results.
+
+\begin{table}[t]
+\centering
+\caption{Correlated-MR certification at the conservative sufficient window $R_{\mathrm{win}} = 14$ ($11{,}160$ pure-sector columns: $10{,}224$ stock + $936$ correlated-MR) for \texttt{RS9\_O13\_MR9} versus \texttt{Pan\_g10}-derived \texttt{RS9\_g10\_MR9}. All-$R$ lower-bound conclusion is conditional on premises (1)--(3) holding for all $R \ge 1$ (checked at $R \in \{1,2,3,6,7,14,15\}$).}
+\label{tab:gross-all-r}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llrrrrrc@{}}
+\toprule
+Schedule & Basis & w10 Orbits & w10 Corr-MR Lifts & w11 Orbits & w11 Lifts & Time (s) & Cond.\ $\forall R \ge 1,\, d=12$? \\
+\midrule
+\texttt{RS9\_O13\_MR9} & $Z$ & 31 & \textbf{0} & 1,320 & \textbf{0} & 144.31 & \textbf{Yes} \\
+\texttt{RS9\_O13\_MR9} & $X$ & 31 & \textbf{0} & 1,320 & \textbf{0} & 143.18 & \textbf{Yes} \\
+\midrule
+\texttt{RS9\_g10\_MR9} & $Z$ & 46 & \textbf{2} ($w=11$, span 3) & 1,682 & 0 & 160.65 & \textbf{No ($d=11$)} \\
+\texttt{RS9\_g10\_MR9} & $X$ & 46 & \textbf{2} ($w=11$, span 3) & 1,682 & 0 & 163.43 & \textbf{No ($d=11$)} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Diagnostic explanation of \texttt{RS9\_g10\_MR9} failure and raw-Stim physical replay.}
+The two returned weight-11 correlated-MR orbit representatives on \texttt{RS9\_g10\_MR9} occupy layers $0\text{--}3$ ($\mathrm{round\_span} = 3$; their one-round time translates occupy layers $1\text{--}4$ at $R = 14$), which explains why earlier $R=2$ correlated-MR tests (maximum layer span $2$) could not expose the defect. Replaying the first lifted witness in each basis on the unmodified 14-round \texttt{.stim} circuit via Stim~1.16.0 confirms a weight-11 undetected logical error using exactly one correlated-MR fault and pairwise distinct physical fault locations:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{\texttt{RS9\_g10\_MR9} ($Z$ basis, $R=14$):} Full witness fires $0$ detectors and flips observables $[0,3,5,7]$. Ablating the correlated-MR fault triggers $2$ detectors in every control: ordinary-only ($\{37,253\}$), record-only ($\{109,253\}$), and post-reset-only ($\{37,109\}$).
+  \item \textbf{\texttt{RS9\_g10\_MR9} ($X$ basis, $R=14$):} Full witness fires $0$ detectors and flips observables $[3,4,5,8,9,11]$. Every ablation triggers $2$ detectors: ordinary-only ($\{203,491\}$), record-only ($\{347,491\}$), and post-reset-only ($\{203,347\}$).
+\end{itemize}
+In a separate 72-translation transfer check at $R=6$ (\texttt{data/mr9\_transfer\_72\_translations.json}), all $72/72$ torus translates of the \texttt{RS9\_g10\_MR9} $Z$-witness remain weight-11 undetected logical errors on \texttt{RS9\_g10\_MR9}, whereas $0/72$ survive on \texttt{RS9\_O13\_MR9} (every translate triggers exactly $32$ detectors on \texttt{RS9\_O13\_MR9}).
+
+\paragraph{Direct $R=6$ full-DEM exhaustion for \texttt{RS9\_O13\_MR9} (independent of the window reduction).}
+As a cross-check independent of the periodic-window reduction (sharing the underlying column builder and \texttt{TropiDist} branch-and-bound search engine~\cite{cheng2026tropidist}), we exhausted the full 6-round correlated-MR DEM of \texttt{RS9\_O13\_MR9} ($4{,}824$ pure-sector columns: $4{,}464$ stock + $360$ correlated-MR) directly through weight $K = 11$, with full multi-pass timings and ledger digests archived in \texttt{data/o13\_r6\_exact\_\{z,x\}.json}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{$Z$ basis ($R=6$):} An initial bounded run ($745.97$~s wall) exhausted $K=1\ldots 10$ and reached its separate $600$~s $K=11$ timeout without writing the resumed ledger. A separate earlier interrupted checkpoint trial saved $15{,}227$ of $136{,}550$ $K=11$ tasks into \texttt{Z.ledger.K11.883e31bde1e3eb3e}, and the final completion run resumed from those $15{,}227$ saved tasks to exhaust the remaining $121{,}323$ tasks ($1{,}128.03$~s search / $1{,}129.30$~s wall, $1.94\times 10^9$ nodes; all $136{,}550/136{,}550$ contiguous IDs $0\ldots 136{,}549$, ledger SHA-256 \texttt{943f8c1a...}, \texttt{best=None} $\implies d_Z(6) \ge 12$). Combined with the 12-site terminal \texttt{X\_ERROR} upper witness (replayed standalone via \texttt{scripts/replay\_corr\_11\_witness.py --self-test}; drop-first-fault control trips $3$ detectors), this fixes $d_Z(6) = 12$ unconditionally.
+  \item \textbf{$X$ basis ($R=6$):} An initial bounded run ($748.08$~s wall) exhausted $K=1\ldots 10$ and spent $600$~s at $K=11$ (without writing the later resumed ledger), establishing $d_X(6) \ge 11$. Two subsequent checkpointed $K=11$-only passes then exhausted all $130{,}931$ contiguous tasks ($0\ldots 130{,}930$, ledger SHA-256 \texttt{f57fc234...}): pass~1 completed $107{,}817$ tasks ($1{,}200.00$~s search / $1{,}201.40$~s wall, $2.18\times 10^9$ nodes) and pass~2 exhausted the remaining $23{,}114$ tasks ($87.49$~s search / $88.72$~s wall, $1.64\times 10^8$ nodes; $1{,}287.49$~s combined search across those two later checkpointed passes only, \texttt{best=None} $\implies d_X(6) \ge 12$). Combined with the 12-site terminal \texttt{Z\_ERROR} upper witness (drop-first-fault control trips $3$ detectors), this fixes $d_X(6) = 12$ unconditionally.
+\end{itemize}
+
+\section{Trust Boundaries, Limitations, and Reproducibility}
+
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Lean~4 Kernel Verification:} All Lean modules (\texttt{Signature.lean}, \texttt{XFeedbackControl.lean}, \texttt{StateBridge.lean}, \texttt{HeldBackGadgetFeedbackCert.lean}, \texttt{InstantiateHeldBack.lean}, the three refactored blind workloads, both cold per-case certificates, and all eight negative controls) compile cleanly on Lean~4.36.0 and pass independent \texttt{leanchecker --fresh} verification with no \texttt{sorry}, no \texttt{native\_decide}, and no custom axioms beyond \texttt{[propext, Classical.choice, Quot.sound]}.
+  \item \textbf{Scope of State Bridge:} \texttt{StateBridge.lean} bridges noiseless unitary, projective measurement, reset, \texttt{MR}/\texttt{MRX}, and record-conditioned Pauli feedback semantics (\texttt{T1}, \texttt{T2}, and uniform record-independent detector determinism) to exact $\Qomega$ amplitude equations on \texttt{Nat -> C8} under \texttt{ExecProg}. \texttt{checkProgWF} verifies index upper bounds ($< 2^{20}$) and measurement-target distinctness assuming separate frontend validation of measurement-count lookbacks. Lifting faulty-circuit T3 distance semantics (\texttt{evalFullStim}) into a noisy-channel Kraus-operator formalism remains future work.
+  \item \textbf{Scope of Gross \texttt{O13} Certification:} Finite $R=6$ correlated-MR distance $d_Z(6)=d_X(6)=12$ for \texttt{RS9\_O13\_MR9}, the $R=14$ orbit exhaustion ($0/31$ w10 corr-MR lifts, $0/1{,}320$ w11 lifts), the $R$-independent upper bound $d_Z(R), d_X(R) \le 12$, and the raw-Stim \texttt{RS9\_g10\_MR9} weight-11 counterexamples are unconditional computational results. The arbitrary-$R$ lower bound ($\forall R \ge 1,\; d_Z(R), d_X(R) \ge 12$) is conditional on the schedule's all-round bulk+terminal template invariance, exact active-sector lifting (\texttt{sector\_is\_exact}) for stock projections, and zero mixed-sector columns for added joint \texttt{MR}/\texttt{MRX} faults (verified computationally across $R \in \{1,2,3,6,7,14,15\}$). Proving that all-$R$ schedule-to-DEM invariance algebraically and formalizing the $d=12$ window reduction inside Lean~4 are open follow-up targets.
+  \item \textbf{Reproducibility and Manifest:} Every shipped source file, bundled circuit, script, JSON receipt, and SHA-256 digest is archived in \texttt{data/MANIFEST.sha256}, with exact standalone commands (including \texttt{replay\_corr\_11\_witness.py --self-test}) and external-solver prerequisites documented in \texttt{README.md}.
+\end{itemize}
+
+\section*{Acknowledgments and AI-Tooling Disclosure}
+Generative AI tools assisted with developing the Lean formalization, reviewing the implementation, and drafting and revising the manuscript. All scientific claims rest solely on reproducible mechanical verification: the Lean~4.36.0 proof kernel (\texttt{leanchecker --fresh}), exhaustive combinatorial search with verifiable ledgers, and standalone Stim~1.16.0 circuit replays.
+
+\begin{thebibliography}{9}
+\bibitem{bravyi2024gross}
+S.~Bravyi, A.~W.~Cross, J.~M.~Gambetta, D.~Maslov, P.~Rall, and T.~J.~Yoder,
+``High-threshold and low-overhead fault-tolerant quantum memory,''
+\emph{Nature} \textbf{627}, 778--782 (2024).
+
+\bibitem{cheng2026tropidist}
+B.~Cheng, N.~Guo, and F.~Pan,
+``Certifying quantum code and circuit distances at scale,''
+arXiv:2611.08247 (2026).
+
+\bibitem{strikis2026sec}
+A.~Strikis, D.~E.~Browne, and M.~E.~Beverland,
+``High-performance syndrome extraction circuits for quantum codes,''
+arXiv:2603.05481 (2026).
+
+\bibitem{pan2025gross}
+G.~Pan,
+``\texttt{gross-code-distance-12}: Period-10 distance-12 syndrome extraction schedules for the IBM Gross code,''
+GitHub repository, \url{https://github.com/GavinNull/gross-code-distance-12} (2026).
+
+\bibitem{paetznick2023verify}
+V.~Kliuchnikov, M.~Beverland, and A.~Paetznick,
+``Stabilizer circuit verification,''
+arXiv:2309.08676 (2023).
+
+\bibitem{gidney2021stim}
+C.~Gidney,
+``Stim: a fast stabilizer circuit simulator,''
+\emph{Quantum} \textbf{5}, 497 (2021).
+
+\bibitem{moura2021lean4}
+L.~de~Moura and S.~Ullrich,
+``The Lean~4 theorem prover and programming language,''
+in \emph{Automated Deduction -- CADE 28}, LNCS 12699, pp.~625--635 (2021).
+\end{thebibliography}
+
+\end{document}
