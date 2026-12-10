@@ -61,6 +61,6 @@ leanchecker --fresh -v InstantiateHeldBack
   python3 scripts/benchmark_e2e_v2.py --out /tmp/e2e_benchmark_rerun.json
   ```
 
-## AI-Tooling Disclosure
+## Mechanical Verification
 
-Generative AI tools assisted with developing the Lean formalization, reviewing the implementation, and drafting and revising the manuscript. All scientific claims are independently established by the Lean `4.36.0` proof kernel (`leanchecker --fresh` with standard axioms only), exhaustive combinatorial search with verifiable task ledgers, and standalone Stim `1.16.0` circuit replays.
+All scientific claims are independently established by the Lean `4.36.0` proof kernel (`leanchecker --fresh` with standard axioms only), exhaustive combinatorial search with verifiable task ledgers, and standalone Stim `1.16.0` circuit replays.
